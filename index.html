@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-znkwOvQbtDcL0O4F5MY9rdEABH7DQcg6N+88vLBlmag='; style-src 'unsafe-inline'">
+<title>Paraşüt bağlantısı</title>
+<style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem;color:#222}</style>
+</head>
+<body>
+<p id="mesaj">Uygulamaya aktarılıyor…</p>
+<script>
+(function () {
+  // Paraşüt girişinden dönüş: kod adresin # kısmındadır (sunucuya gitmez). Tarayıcı, aynı # ile bu bilgisayarda
+  // çalışan uygulamaya gönderilir. Port, state'in sonundaki ".<port>" kısmıdır; hedef her zaman localhost'tur.
+  var ham = location.hash.slice(1) || location.search.slice(1);
+  history.replaceState(null, "", location.pathname);
+  var durum = new URLSearchParams(ham).get("state") || "";
+  var e = /^[A-Za-z0-9_-]{20,}\.(\d{4,5})$/.exec(durum);
+  var port = e ? Number(e[1]) : 0;
+  if (port < 1024 || port > 65535) {
+    document.getElementById("mesaj").textContent = "Geçersiz istek. Bağlantıyı uygulamadan yeniden başlatın.";
+    return;
+  }
+  location.replace("http://localhost:" + port + "/parasut-donus#" + ham);
+})();
+</script>
+</body>
+</html>
